@@ -2,13 +2,14 @@ import { useState, type FC, type FormEvent } from "react"
 import SubmitButton from "../../../components/Button/SubmitButton"
 import FloatingLabelInput from "../../../components/input/FloatingLabelInput"
 import GenderService from "../../../services/GenderService"
-import type { GenderFieldErrors } from "../../../interfaces/GenderFieldErrors"
+import type { GenderFieldErrors } from "../../../interfaces/GenderInterface"
 
 interface AddGenderFormProps {
     onGenderAdded: (message: string) => void
+    refreshKey: () => void
 }
 
-const AddGenderForm: FC<AddGenderFormProps> = ({ onGenderAdded }) => {
+const AddGenderForm: FC<AddGenderFormProps> = ({ onGenderAdded, refreshKey }) => {
     const [loadingStore, setLoadingStore] = useState(false)
     const [gender, setGender] = useState('')
     const [errors, setErrors] = useState<GenderFieldErrors>({})
@@ -24,7 +25,9 @@ const AddGenderForm: FC<AddGenderFormProps> = ({ onGenderAdded }) => {
             if (res.status === 200) {
                 setGender("")
                 setErrors({})
+
                 onGenderAdded(res.data.message)
+                refreshKey()
             } else {
                 console.error(
                     "Unexpected error occured during store gender: ",

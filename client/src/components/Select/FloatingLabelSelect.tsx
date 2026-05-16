@@ -41,7 +41,7 @@ const FloatingLabelSelect: FC<FloatingLabelSelectProps> = ({
                     onChange={onChange}
                     className={`${newSelectClassName ? newSelectClassName : ` block w-full px-2 pb-1.5 pt-3  text-sm text-heading bg-gray rounded-md border border-gary 200  focus:outline-none focus:ring-0 focus:border-blue-800 peer ${selectClassName} `
                         }`}
-                    required={required}
+
                     autoFocus={autoFocus}
                     disabled={disabled}
                 >
@@ -59,10 +59,10 @@ const FloatingLabelSelect: FC<FloatingLabelSelectProps> = ({
                     {required &&
                         <span className="text-red-600 ml-1">*</span>}
                 </label>
-                {errors && errors.length > 0 && (
-                    <span className="text-red-500">{errors[0]}</span>
-                )}
             </div>
+            {errors && errors.length > 0 && (
+                <span className="text-red-500 text-xs">{errors[0]}</span>
+            )}
         </>
     )
 }

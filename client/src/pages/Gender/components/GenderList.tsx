@@ -1,75 +1,46 @@
-import { Link } from "react-router-dom"
-import { Table, TableBody, TableCell, TableHeader, TableRow } from "../../../components/Table"
+import { useEffect, useState, type FC } from "react"
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHeader,
+    TableRow
+} from "../../../components/Table"
 
-const GenderList = () => {
-    const genders = [
-        {
-            gender_id: 1,
-            gender: "Male",
-            action: (
-                <>
-                    <div className=" flex gap-4">
-                        <div>
-                            <Link to='/gender/edit' className="text-green-600 hover:underline font-medium"
-                            >
-                                Edit
-                            </Link>
-                        </div>
-                        <div>
-                            <Link to='/gender/delete' className="text-red-600 hover:underline font-medium"
-                            >
-                                Delete
-                            </Link>
-                        </div>
-                    </div>
-                </>
-            )
-        },
-        {
-            gender_id: 2,
-            gender: "Female",
-            action: (
-                <>
-                    <div className=" flex gap-4">
-                        <div>
-                            <Link to='/gender/edit' className="text-green-600 hover:underline font-medium"
-                            >
-                                Edit
-                            </Link>
-                        </div>
-                        <div>
-                            <Link to='/gender/delete' className="text-red-600 hover:underline font-medium"
-                            >
-                                Delete
-                            </Link>
-                        </div>
-                    </div>
-                </>
-            )
-        },
-        {
-            gender_id: 3,
-            gender: "Prefer Not to Say",
-            action: (
-                <>
-                    <div className=" flex gap-4">
-                        <div>
-                            <Link to='/gender/edit' className="text-green-600 hover:underline font-medium"
-                            >
-                                Edit
-                            </Link>
-                        </div>
-                        <div>
-                            <Link to='/gender/delete' className="text-red-600 hover:underline font-medium"
-                            >
-                                Delete
-                            </Link>
-                        </div>
-                    </div>
-                </>
-            )
-        },
-    ]
+import GenderService from "../../../services/GenderService"
+import Spinner from "../../../components/Spinner/Spinner"
+import { Link } from "react-router-dom"
+import type { GenderColumns } from "../../../interfaces/GenderInterface"
+
+interface GenderListProps {
+    refreshKey: boolean
+}
+
+const GenderList: FC<GenderListProps> = ({ refreshKey }) => {
+    const [loadingGenders, setLoadingGenders] = useState(false)
+    const [genders, setGenders] = useState<GenderColumns[]>([])
+
+    const handleLoadGenders = async () => {
+        try {
+            setLoadingGenders(true)
+
+            const res = await GenderService.loadGenders()
+
+            if (res.status === 200) {
+                setGenders(res.data.genders)
+            } else {
+                console.error('Unexpected error status occured during loading genders: ', res.status)
+            }
+        } catch (error) {
+            console.error('Unexpected server error occured during loading genders: ', error)
+        } finally {
+            setLoadingGenders(false)
+        }
+    }
+
+    useEffect(() => {
+        handleLoadGenders()
+    }, [refreshKey])
     return (
         <>
             <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
@@ -98,16 +69,34 @@ const GenderList = () => {
                             </TableRow>
                         </TableHeader>
                         <TableBody className="divide-y divide-gray-100 text-gray-500 text-sm">
-                            {genders.map((gender, index) => (
+                            {loadingGenders ? (
+                                <TableRow>
+                                    <TableCell colSpan={3} className="px-4 py-3 text-center">
+                                        <Spinner size="md" />
+                                    </TableCell>
+                                </TableRow>
+                            ) : genders.map((gender, index) => (
                                 <TableRow className="hover:bg-gray-100" key={index}>
                                     <TableCell className="px-4 py-3 text-center">
-                                        {gender.gender_id}
+                                        {index + 1}
                                     </TableCell>
-                                    <TableCell className="px-4 py-3 text-center" >
+                                    <TableCell className="px-4 py-3 text-center">
                                         {gender.gender}
                                     </TableCell>
                                     <TableCell className="px-4 py-3 text-center">
-                                        {gender.action}
+                                        <div className="flex justify-center items-center gap-4">
+                                            <Link
+                                                to={`/gender/edit/${gender.gender_id}`}
+                                                className="text-green-600 font-medium hover:underline"
+                                            >
+                                                Edit
+                                            </Link>
+                                            <Link to={`/gender/delete/${gender.gender_id}`}
+                                                className="text-red-600 font-medium hover:underline"
+                                            >
+                                                Delete
+                                            </Link>
+                                        </div>
                                     </TableCell>
                                 </TableRow>
                             ))}
